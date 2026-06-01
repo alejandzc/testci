@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Coeficiente Intelectual — Completo</title>
+<style>
+  :root {
+    --ink: #1a1815;
+    --paper: #f4f1ea;
+    --paper-card: #fbfaf6;
+    --accent: #4a3fa8;
+    --accent-soft: #ece9fa;
+    --gold: #b08738;
+    --line: rgba(26,24,21,0.12);
+    --line-soft: rgba(26,24,21,0.06);
+    --green: #2f6e54;
+    --green-soft: #e3f2eb;
+    --red: #9e3b22;
+    --red-soft: #f7e9e2;
+    --muted: #6b6760;
+    --serif: 'Georgia', 'Times New Roman', serif;
+    --sans: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image: radial-gradient(circle at 1px 1px, rgba(26,24,21,0.025) 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+ 
+  /* INTRO */
+  .intro { text-align: center; padding: 2rem 0; }
+  .eyebrow {
+    font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 1rem;
+  }
+  .intro h1 {
+    font-family: var(--serif); font-size: 2.6rem; font-weight: 400;
+    line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.01em;
+  }
+  .intro .sub { font-size: 1.05rem; color: var(--muted); max-width: 460px; margin: 0 auto 2rem; }
+  .specs {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; margin: 2rem auto; max-width: 520px;
+  }
+  .spec { background: var(--paper-card); padding: 1.1rem 1rem; text-align: left; }
+  .spec-num { font-family: var(--serif); font-size: 1.5rem; color: var(--accent); }
+  .spec-lbl { font-size: 0.82rem; color: var(--muted); }
+  .cat-list { text-align: left; max-width: 520px; margin: 1.5rem auto 2rem; }
+  .cat-list h3 { font-family: var(--serif); font-weight: 400; font-size: 1.1rem; margin-bottom: 0.8rem; }
+  .cat-row {
+    display: flex; align-items: baseline; gap: 0.8rem; padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line-soft); font-size: 0.95rem;
+  }
+  .cat-row .cdot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .cat-row .cqty { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none; padding: 0.95rem 2.4rem;
+    font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer;
+    font-family: var(--sans); letter-spacing: 0.01em; transition: transform 0.12s, background 0.2s;
+  }
+  .btn-primary:hover { background: #3a3194; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .note { font-size: 0.8rem; color: var(--muted); margin-top: 1.2rem; font-style: italic; }
+ 
+  /* TEST */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem; font-size: 0.85rem;
+  }
+  .q-counter { color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+  .cat-tag {
+    background: var(--accent-soft); color: var(--accent); padding: 0.25rem 0.75rem;
+    border-radius: 20px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em;
+  }
+  .timer {
+    font-family: var(--serif); font-size: 1.05rem; font-weight: 600;
+    display: flex; align-items: center; gap: 0.4rem; min-width: 64px; justify-content: flex-end;
+  }
+  .timer.warn { color: var(--red); }
+  .progress-track { height: 4px; background: var(--line); border-radius: 3px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+ 
+  .card {
+    background: var(--paper-card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 2rem 1.8rem; box-shadow: 0 1px 3px rgba(26,24,21,0.04);
+  }
+  .q-text {
+    font-family: var(--serif); font-size: 1.4rem; line-height: 1.4; font-weight: 400;
+    margin-bottom: 1.8rem; min-height: 2.8rem;
+  }
+  .q-visual {
+    font-family: 'Courier New', monospace; font-size: 1.6rem; letter-spacing: 0.3em;
+    background: var(--paper); padding: 1rem 1.2rem; border-radius: 8px;
+    margin-bottom: 1.5rem; text-align: center; border: 1px dashed var(--line);
+  }
+  .matrix {
+    display: inline-grid; grid-template-columns: repeat(3, 56px); gap: 4px;
+    margin: 0 auto 1.5rem; background: var(--line); padding: 4px; border-radius: 8px;
+  }
+  .matrix-wrap { text-align: center; }
+  .mcell {
+    width: 56px; height: 56px; background: var(--paper); display: flex;
+    align-items: center; justify-content: center; font-size: 1.5rem; font-family: monospace;
+    border-radius: 4px;
+  }
+  .mcell.q { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 1.8rem; }
+  .options { display: flex; flex-direction: column; gap: 0.7rem; }
+  .opt {
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 9px;
+    padding: 0.85rem 1.1rem; text-align: left; font-size: 1rem; cursor: pointer;
+    font-family: var(--sans); color: var(--ink); transition: all 0.14s;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .opt .key {
+    width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+    font-weight: 600; flex-shrink: 0; color: var(--muted); transition: all 0.14s;
+  }
+  .opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .opt:hover .key { border-color: var(--accent); color: var(--accent); }
+  .opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.selected .key { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .opt:disabled { cursor: default; opacity: 0.95; }
+  .btn-next {
+    background: var(--accent); color: #fff; border: none; padding: 0.85rem 2rem;
+    font-size: 0.98rem; font-weight: 600; border-radius: 8px; cursor: pointer;
+    margin-top: 1.6rem; font-family: var(--sans); display: none; transition: background 0.2s;
+  }
+  .btn-next:hover { background: #3a3194; }
+  .btn-next.show { display: inline-block; }
+ 
+  /* RESULT */
+  .result { text-align: center; }
+  .score-ring { position: relative; width: 200px; height: 200px; margin: 1rem auto 1.5rem; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;
+  }
+  .score-num { font-family: var(--serif); font-size: 3.4rem; font-weight: 400; color: var(--accent); line-height: 1; }
+  .score-cap { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .result h2 { font-family: var(--serif); font-size: 1.8rem; font-weight: 400; margin-bottom: 0.6rem; }
+  .result .desc { color: var(--muted); max-width: 480px; margin: 0 auto 2rem; font-size: 1rem; }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; margin: 1.5rem 0;
+  }
+  .stat { background: var(--paper-card); padding: 1.1rem 0.5rem; }
+  .stat-num { font-family: var(--serif); font-size: 1.7rem; }
+  .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+  .breakdown { text-align: left; margin: 2rem 0; }
+  .breakdown h3 { font-family: var(--serif); font-weight: 400; font-size: 1.2rem; margin-bottom: 1rem; text-align: center; }
+  .bd-row { margin-bottom: 0.9rem; }
+  .bd-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .bd-track { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bd-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .percentile-box {
+    background: var(--accent-soft); border-radius: 12px; padding: 1.3rem;
+    margin: 1.5rem 0; font-size: 0.95rem;
+  }
+  .percentile-box strong { color: var(--accent); font-family: var(--serif); font-size: 1.1rem; }
+  .disclaimer {
+    font-size: 0.8rem; color: var(--muted); font-style: italic;
+    max-width: 480px; margin: 1.5rem auto; line-height: 1.5;
+  }
+  .btn-retry {
+    background: transparent; border: 1.5px solid var(--line); color: var(--ink);
+    padding: 0.75rem 1.8rem; font-size: 0.92rem; border-radius: 8px; cursor: pointer;
+    font-family: var(--sans); font-weight: 600; transition: all 0.2s;
+  }
+  .btn-retry:hover { border-color: var(--accent); color: var(--accent); }
+  .hidden { display: none; }
+  @media (max-width: 560px) {
+    .intro h1 { font-size: 2rem; }
+    .specs { grid-template-columns: 1fr 1fr; }
+    .q-text { font-size: 1.2rem; }
+    .card { padding: 1.5rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+ 
+  <!-- ===== INTRO SCREEN ===== -->
+  <section id="intro" class="intro">
+    <div class="eyebrow">Evaluación cognitiva</div>
+    <h1>Test de Coeficiente<br>Intelectual</h1>
+    <p class="sub">Una evaluación de 40 preguntas que mide razonamiento fluido, lógica verbal, memoria de trabajo y velocidad de procesamiento.</p>
+ 
+    <div class="specs">
+      <div class="spec"><div class="spec-num">40</div><div class="spec-lbl">preguntas</div></div>
+      <div class="spec"><div class="spec-num">~25 min</div><div class="spec-lbl">duración aprox.</div></div>
+      <div class="spec"><div class="spec-num">6</div><div class="spec-lbl">áreas cognitivas</div></div>
+      <div class="spec"><div class="spec-num">45s</div><div class="spec-lbl">por pregunta</div></div>
+    </div>
+ 
+    <div class="cat-list">
+      <h3>Qué se evalúa</h3>
+      <div class="cat-row"><span class="cdot"></span> Matrices y patrones visuales <span class="cqty">8 preguntas</span></div>
+      <div class="cat-row"><span class="cdot"></span> Series numéricas <span class="cqty">8 preguntas</span></div>
+      <div class="cat-row"><span class="cdot"></span> Razonamiento verbal <span class="cqty">7 preguntas</span></div>
+      <div class="cat-row"><span class="cdot"></span> Lógica y deducción <span class="cqty">7 preguntas</span></div>
+      <div class="cat-row"><span class="cdot"></span> Razonamiento espacial <span class="cqty">5 preguntas</span></div>
+      <div class="cat-row"><span class="cdot"></span> Memoria de trabajo <span class="cqty">5 preguntas</span></div>
+    </div>
+ 
+    <button class="btn-primary" onclick="startTest()">Comenzar test</button>
+    <p class="note">El cronómetro corre por cada pregunta. Si se acaba el tiempo, se marca como no respondida.</p>
+  </section>
+ 
+  <!-- ===== TEST SCREEN ===== -->
+  <section id="test" class="hidden">
+    <div class="topbar">
+      <span class="q-counter" id="counter">Pregunta 1 / 40</span>
+      <span class="cat-tag" id="catTag">Matrices</span>
+      <span class="timer" id="timer">⏱ 45s</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <div class="card">
+      <div id="qBody"></div>
+      <div class="options" id="options"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+  </section>
+ 
+  <!-- ===== RESULT SCREEN ===== -->
+  <section id="result" class="result hidden"></section>
+ 
+</div>
+ 
+<script>
+"use strict";
+ 
+/* ========== QUESTION BANK ========== */
+/* type: 'text' | 'visual' | 'matrix'  |  a = index of correct option */
+const QUESTIONS = [
+  // --- MATRICES & PATTERNS (8) ---
+  { cat:"Matrices", type:"visual", visual:"▲ ■ ● ▲ ■ ● ▲ ?", q:"¿Qué figura completa la secuencia?", opts:["▲","■","●","◆"], a:1 },
+  { cat:"Matrices", type:"matrix", grid:["1","2","3","4","5","6","7","8","?"], q:"¿Qué número completa la matriz?", opts:["10","9","11","12"], a:1 },
+  { cat:"Matrices", type:"visual", visual:"○ ◎ ● ○ ◎ ● ○ ?", q:"Continúa el patrón:", opts:["○","◎","●","◍"], a:1 },
+  { cat:"Matrices", type:"matrix", grid:["2","4","6","8","10","12","14","16","?"], q:"¿Qué número sigue el patrón?", opts:["17","18","20","19"], a:1 },
+  { cat:"Matrices", type:"visual", visual:"◐ ◓ ◑ ◒ ◐ ◓ ◑ ?", q:"La luna rota. ¿Cuál sigue?", opts:["◐","◓","◑","◒"], a:3 },
+  { cat:"Matrices", type:"matrix", grid:["1","2","4","3","6","12","5","10","?"], q:"Observa el patrón por filas (×2). ¿Qué falta?", opts:["15","20","25","30"], a:1 },
+  { cat:"Matrices", type:"visual", visual:"△ △△ △△△ △△△△ ?", q:"¿Cuántos triángulos siguen?", opts:["△△△△ (4)","△△△△△ (5)","△△△ (3)","△△△△△△ (6)"], a:1 },
+  { cat:"Matrices", type:"matrix", grid:["3","6","9","12","15","18","21","24","?"], q:"Múltiplos de 3. ¿Qué número completa?", opts:["26","27","30","25"], a:1 },
+ 
+  // --- NUMERIC SERIES (8) ---
+  { cat:"Series numéricas", type:"visual", visual:"2 · 6 · 18 · 54 · ?", q:"Completa la serie:", opts:["108","162","72","216"], a:1 },
+  { cat:"Series numéricas", type:"visual", visual:"1 · 1 · 2 · 3 · 5 · 8 · ?", q:"Sucesión de Fibonacci:", opts:["11","12","13","14"], a:2 },
+  { cat:"Series numéricas", type:"visual", visual:"100 · 50 · 25 · ? · 6.25", q:"¿Qué número falta?", opts:["12","12.5","15","10"], a:1 },
+  { cat:"Series numéricas", type:"visual", visual:"3 · 6 · 11 · 18 · 27 · ?", q:"Diferencias crecientes. ¿Qué sigue?", opts:["36","38","40","42"], a:1 },
+  { cat:"Series numéricas", type:"visual", visual:"1 · 4 · 9 · 16 · 25 · ?", q:"Cuadrados perfectos. ¿Cuál sigue?", opts:["30","36","49","42"], a:1 },
+  { cat:"Series numéricas", type:"visual", visual:"2 · 3 · 5 · 7 · 11 · ?", q:"Números primos. ¿Cuál sigue?", opts:["12","13","14","15"], a:1 },
+  { cat:"Series numéricas", type:"visual", visual:"5 · 10 · 8 · 16 · 14 · 28 · ?", q:"Patrón ×2, −2. ¿Qué número sigue?", opts:["26","30","56","24"], a:0 },
+  { cat:"Series numéricas", type:"visual", visual:"1 · 2 · 6 · 24 · 120 · ?", q:"Factoriales (×2,×3,×4,×5...). ¿Cuál sigue?", opts:["600","720","480","840"], a:1 },
+ 
+  // --- VERBAL REASONING (7) ---
+  { cat:"Razonamiento verbal", type:"text", q:"Libro es a biblioteca como cuadro es a:", opts:["Arte","Museo","Pintor","Galería"], a:1 },
+  { cat:"Razonamiento verbal", type:"text", q:"Oscuro es a luz como silencio es a:", opts:["Sonido","Ruido","Música","Paz"], a:0 },
+  { cat:"Razonamiento verbal", type:"text", q:"¿Qué palabra NO pertenece al grupo? ROSA, MARGARITA, CLAVEL, ROBLE", opts:["Rosa","Margarita","Clavel","Roble"], a:3 },
+  { cat:"Razonamiento verbal", type:"text", q:"Calor está a frío como alegría está a:", opts:["Llanto","Dolor","Tristeza","Miedo"], a:2 },
+  { cat:"Razonamiento verbal", type:"text", q:"Médico es a hospital como profesor es a:", opts:["Alumno","Escuela","Libro","Tiza"], a:1 },
+  { cat:"Razonamiento verbal", type:"text", q:"Si 'FLOR' se codifica como 'GMPS' (cada letra +1), ¿cómo se codifica 'SOL'?", opts:["TPM","RNK","UQN","TQM"], a:0 },
+  { cat:"Razonamiento verbal", type:"text", q:"Pie es a zapato como mano es a:", opts:["Dedo","Guante","Brazo","Anillo"], a:1 },
+ 
+  // --- LOGIC & DEDUCTION (7) ---
+  { cat:"Lógica", type:"text", q:"Si todos los A son B, y todos los B son C, entonces:", opts:["Todos los C son A","Algunos A no son C","Todos los A son C","Ningún A es C"], a:2 },
+  { cat:"Lógica", type:"text", q:"Ana es más alta que Bea. Bea es más alta que Carmen. ¿Quién es la más baja?", opts:["Ana","Bea","Carmen","No se sabe"], a:2 },
+  { cat:"Lógica", type:"text", q:"5 máquinas hacen 5 piezas en 5 minutos. ¿Cuántas máquinas hacen 100 piezas en 100 minutos?", opts:["100","20","5","50"], a:2 },
+  { cat:"Lógica", type:"text", q:"Un bate y una pelota cuestan $1.10 en total. El bate cuesta $1 más que la pelota. ¿Cuánto cuesta la pelota?", opts:["$0.10","$0.05","$0.15","$0.01"], a:1 },
+  { cat:"Lógica", type:"text", q:"Si hoy es martes, ¿qué día será dentro de 100 días?", opts:["Jueves","Viernes","Sábado","Miércoles"], a:0 },
+  { cat:"Lógica", type:"text", q:"Todos los gatos maúllan. Félix maúlla. Por lo tanto:", opts:["Félix es un gato","Félix podría no ser un gato","Félix no es un gato","Félix es un perro"], a:1 },
+  { cat:"Lógica", type:"text", q:"En un cajón hay 6 calcetines negros y 6 blancos a oscuras. ¿Cuántos debes sacar para garantizar un par del mismo color?", opts:["2","3","7","6"], a:1 },
+ 
+  // --- SPATIAL (5) ---
+  { cat:"Razonamiento espacial", type:"text", q:"Doblas un papel cuadrado por la mitad dos veces (horizontal y vertical). ¿Cuántas capas tiene?", opts:["2","3","4","8"], a:2 },
+  { cat:"Razonamiento espacial", type:"text", q:"Un cubo tiene 6 caras. Si lo pintas todo y lo cortas en 27 cubitos iguales (3×3×3), ¿cuántos cubitos tienen exactamente 3 caras pintadas?", opts:["6","8","12","4"], a:1 },
+  { cat:"Razonamiento espacial", type:"visual", visual:"◰ → ◳ → ◲ → ?", q:"El cuadrado rota 90° en sentido horario. ¿Cuál sigue?", opts:["◰","◱","◳","◲"], a:1 },
+  { cat:"Razonamiento espacial", type:"text", q:"¿Cuántas aristas tiene un cubo?", opts:["6","8","12","16"], a:2 },
+  { cat:"Razonamiento espacial", type:"text", q:"Si una 'd' minúscula se refleja en un espejo vertical, ¿qué letra se ve?", opts:["b","p","q","d"], a:0 },
+ 
+  // --- WORKING MEMORY (5) ---
+  { cat:"Memoria de trabajo", type:"text", q:"Memoriza: 7 – 3 – 9 – 1. ¿Cuál es la suma del primero y el último número?", opts:["8","10","12","16"], a:0 },
+  { cat:"Memoria de trabajo", type:"text", q:"Lee al revés: 'O-T-A-G'. ¿Qué palabra forma leída de derecha a izquierda?", opts:["GATO","TOGA","GOTA","AGOT"], a:0 },
+  { cat:"Memoria de trabajo", type:"text", q:"Secuencia: 2, 5, 8, 11. Si continúa el patrón, ¿cuál es el 6º número?", opts:["14","17","20","23"], a:1 },
+  { cat:"Memoria de trabajo", type:"text", q:"Tienes las letras C, A, S, A. ¿Cuántas palabras distintas de 4 letras con sentido puedes formar reordenándolas?", opts:["1","2","3","4"], a:1 },
+  { cat:"Memoria de trabajo", type:"text", q:"Si A=1, B=2, C=3... ¿cuánto suma la palabra 'BAC'?", opts:["5","6","7","8"], a:1 }
+];
+ 
+/* ========== STATE ========== */
+const TIME_PER_Q = 45;
+let order = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let selectedIdx = null;
+let timer = null;
+let timeLeft = TIME_PER_Q;
+const catTotals = {};
+const catCorrect = {};
+ 
+/* ========== INIT CATEGORY COUNTERS ========== */
+QUESTIONS.forEach(q => {
+  catTotals[q.cat] = (catTotals[q.cat] || 0) + 1;
+  catCorrect[q.cat] = catCorrect[q.cat] || 0;
+});
+ 
+/* ========== START ========== */
+function startTest() {
+  order = [...Array(QUESTIONS.length).keys()];
+  current = 0; score = 0;
+  Object.keys(catCorrect).forEach(k => catCorrect[k] = 0);
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('test').classList.remove('hidden');
+  renderQuestion();
+}
+ 
+/* ========== RENDER ========== */
+function renderQuestion() {
+  answered = false;
+  selectedIdx = null;
+  const q = QUESTIONS[order[current]];
+ 
+  document.getElementById('counter').textContent = `Pregunta ${current + 1} / ${QUESTIONS.length}`;
+  document.getElementById('catTag').textContent = q.cat;
+  document.getElementById('progFill').style.width = ((current / QUESTIONS.length) * 100) + '%';
+ 
+  // body (visual / matrix / text)
+  let bodyHTML = '';
+  if (q.type === 'visual') {
+    bodyHTML += `<div class="q-visual">${q.visual}</div>`;
+  } else if (q.type === 'matrix') {
+    let cells = q.grid.map(c => `<div class="mcell${c === '?' ? ' q' : ''}">${c}</div>`).join('');
+    bodyHTML += `<div class="matrix-wrap"><div class="matrix">${cells}</div></div>`;
+  }
+  bodyHTML += `<div class="q-text">${q.q}</div>`;
+  document.getElementById('qBody').innerHTML = bodyHTML;
+ 
+  // options
+  const keys = ['A','B','C','D','E','F'];
+  const optBox = document.getElementById('options');
+  optBox.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="key">${keys[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i);
+    optBox.appendChild(btn);
+  });
+ 
+  const btnNext = document.getElementById('btnNext');
+  btnNext.classList.remove('show');
+  btnNext.textContent = current < QUESTIONS.length - 1 ? 'Siguiente →' : 'Ver resultado →';
+ 
+  startTimer();
+}
+ 
+/* ========== TIMER ========== */
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = TIME_PER_Q;
+  updateTimerUI();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      timeOut();
+    }
+  }, 1000);
+}
+function updateTimerUI() {
+  const el = document.getElementById('timer');
+  el.textContent = `⏱ ${timeLeft}s`;
+  el.classList.toggle('warn', timeLeft <= 10);
+}
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[order[current]];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+  // highlight correct
+  btns[q.a].style.borderColor = 'var(--green)';
+  btns[q.a].style.background = 'var(--green-soft)';
+  btns[q.a].querySelector('.key').style.background = 'var(--green)';
+  btns[q.a].querySelector('.key').style.color = '#fff';
+  btns[q.a].querySelector('.key').style.borderColor = 'var(--green)';
+  document.getElementById('btnNext').classList.add('show');
+}
+ 
+/* ========== SELECT ========== */
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+  selectedIdx = idx;
+  clearInterval(timer);
+  const q = QUESTIONS[order[current]];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+ 
+  const correctBtn = btns[q.a];
+  // mark correct always green
+  correctBtn.style.borderColor = 'var(--green)';
+  correctBtn.style.background = 'var(--green-soft)';
+  correctBtn.querySelector('.key').style.background = 'var(--green)';
+  correctBtn.querySelector('.key').style.color = '#fff';
+  correctBtn.querySelector('.key').style.borderColor = 'var(--green)';
+ 
+  if (idx === q.a) {
+    score++;
+    catCorrect[q.cat]++;
+  } else {
+    const wrongBtn = btns[idx];
+    wrongBtn.style.borderColor = 'var(--red)';
+    wrongBtn.style.background = 'var(--red-soft)';
+    wrongBtn.querySelector('.key').style.background = 'var(--red)';
+    wrongBtn.querySelector('.key').style.color = '#fff';
+    wrongBtn.querySelector('.key').style.borderColor = 'var(--red)';
+  }
+  document.getElementById('btnNext').classList.add('show');
+}
+ 
+/* ========== NEXT ========== */
+function nextQuestion() {
+  current++;
+  if (current < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+ 
+/* ========== RESULT ========== */
+function showResult() {
+  clearInterval(timer);
+  document.getElementById('test').classList.add('hidden');
+  const total = QUESTIONS.length;
+  const pct = score / total;
+ 
+  // Map percentage -> IQ estimate (mean 100, sd 15), capped at 145
+  let iq;
+  if (pct >= 0.975) iq = 145;
+  else if (pct >= 0.95) iq = 140;
+  else if (pct >= 0.90) iq = 132;
+  else if (pct >= 0.85) iq = 126;
+  else if (pct >= 0.78) iq = 120;
+  else if (pct >= 0.70) iq = 115;
+  else if (pct >= 0.60) iq = 110;
+  else if (pct >= 0.50) iq = 104;
+  else if (pct >= 0.40) iq = 97;
+  else if (pct >= 0.30) iq = 90;
+  else if (pct >= 0.20) iq = 83;
+  else iq = 75;
+ 
+  let label, desc, percentile;
+  if (iq >= 140) { label = "Genio / casi genio"; percentile = "99.6%"; desc = "Rendimiento extremadamente raro. Capacidad de razonamiento abstracto en el extremo superior de la distribución."; }
+  else if (iq >= 130) { label = "Muy superior"; percentile = "98%"; desc = "Top 2% de la población. Razonamiento fluido y lógico excepcional en casi todas las áreas."; }
+  else if (iq >= 120) { label = "Superior"; percentile = "91%"; desc = "Top 10% de la población. Alto desempeño en lógica, patrones y razonamiento verbal."; }
+  else if (iq >= 110) { label = "Por encima del promedio"; percentile = "75%"; desc = "Buen rendimiento general, con sólida capacidad de razonamiento en la mayoría de categorías."; }
+  else if (iq >= 90) { label = "Promedio"; percentile = "50%"; desc = "Rendimiento dentro del rango esperado para la población general. La mitad de las personas puntúa aquí."; }
+  else if (iq >= 80) { label = "Bajo promedio"; percentile = "16%"; desc = "Algunas áreas con espacio claro de mejora, especialmente en razonamiento fluido y velocidad."; }
+  else { label = "Por debajo del promedio"; percentile = "9%"; desc = "Este test sugiere reforzar habilidades de razonamiento lógico, numérico y abstracto."; }
+ 
+  const wrong = total - score;
+  const circumference = 2 * Math.PI * 88;
+  const dash = circumference * pct;
+ 
+  // category breakdown HTML
+  const catOrder = ["Matrices","Series numéricas","Razonamiento verbal","Lógica","Razonamiento espacial","Memoria de trabajo"];
+  const colors = {
+    "Matrices":"#4a3fa8","Series numéricas":"#2f6e54","Razonamiento verbal":"#b08738",
+    "Lógica":"#9e3b22","Razonamiento espacial":"#3d6ba3","Memoria de trabajo":"#7a4a8f"
+  };
+  let bdHTML = '';
+  catOrder.forEach(cat => {
+    const c = catCorrect[cat] || 0;
+    const t = catTotals[cat] || 1;
+    const p = Math.round((c / t) * 100);
+    bdHTML += `
+      <div class="bd-row">
+        <div class="bd-head"><span>${cat}</span><span>${c}/${t}</span></div>
+        <div class="bd-track"><div class="bd-fill" style="width:${p}%;background:${colors[cat]}"></div></div>
+      </div>`;
+  });
+ 
+  const rs = document.getElementById('result');
+  rs.innerHTML = `
+    <div class="eyebrow">Resultado</div>
+    <div class="score-ring">
+      <svg width="200" height="200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(26,24,21,0.1)" stroke-width="10"/>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#4a3fa8" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="${dash} ${circumference}"/>
+      </svg>
+      <div class="score-center">
+        <div class="score-num">${iq}</div>
+        <div class="score-cap">CI estimado</div>
+      </div>
+    </div>
+    <h2>${label}</h2>
+    <p class="desc">${desc}</p>
+ 
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-num" style="color:var(--green)">${score}</div><div class="stat-lbl">Correctas</div></div>
+      <div class="stat"><div class="stat-num" style="color:var(--red)">${wrong}</div><div class="stat-lbl">Incorrectas</div></div>
+      <div class="stat"><div class="stat-num">${Math.round(pct*100)}%</div><div class="stat-lbl">Acierto</div></div>
+    </div>
+ 
+    <div class="percentile-box">
+      Tu puntaje te ubica aproximadamente en el percentil <strong>${percentile}</strong> de la población general.
+    </div>
+ 
+    <div class="breakdown">
+      <h3>Desglose por área cognitiva</h3>
+      ${bdHTML}
+    </div>
+ 
+    <p class="disclaimer">Importante: este test es orientativo y de carácter recreativo. No equivale a una evaluación psicométrica clínica (como Wechsler o Stanford-Binet), que requiere supervisión profesional y normas poblacionales validadas. El resultado puede variar ±10–15 puntos según concentración, familiaridad con el formato y otros factores.</p>
+ 
+    <button class="btn-retry" onclick="startTest()">↻ Repetir test</button>
+  `;
+  rs.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
